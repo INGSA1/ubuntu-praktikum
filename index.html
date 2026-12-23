@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZZZ / Архив агентов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111214;color:white;font:16px Arial,sans-serif;--a:#c2ff18}button,a{color:inherit;font:inherit;cursor:pointer}button{background:none;border:none;font-weight:800}button:hover,a:hover{color:var(--a)}header,footer,.row,nav{display:flex;align-items:center;gap:24px}header,footer{padding:0 5%;height:78px;background:#0b0c0d;position:relative;z-index:2}header{border-bottom:1px solid #363638}strong,h1,h2,.number{font-family:Arial,sans-serif;font-style:italic;font-weight:1000;letter-spacing:-.06em}strong{font-size:38px;letter-spacing:-.15em;color:var(--a);transform:skew(-12deg)}small,label,footer,.code{font:bold 12px monospace;letter-spacing:.1em}header small{border-left:1px solid #666;padding-left:22px}header button,footer span{margin-left:auto}main{height:max(625px,calc(100svh - 156px));position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 40% 40%,#303135,transparent 65%),#121315}
+main:before,main:after{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(#ffffff12 1px,transparent 1.5px) 0 0/6px 6px}
+main:after{clip-path:polygon(62% 0,100% 0,100% 100%,36% 100%);background:radial-gradient(#0003 1px,transparent 1.6px) 0 0/6px 6px,var(--a);z-index:-2}
+.number{position:absolute;right:1%;top:-10%;font-size:36vw;color:transparent;-webkit-text-stroke:3px #1115;z-index:-1}
+#art{position:absolute;right:1%;width:min(63%,92vh);top:4%;filter:drop-shadow(10px 12px 0 #111b);z-index:-1}
+article{position:absolute;left:6%;top:46%;transform:translateY(-50%);width:38%}
+label{color:var(--a)}label:before{content:"";display:inline-block;width:42px;height:12px;background:repeating-linear-gradient(115deg,var(--a) 0 4px,transparent 4px 7px);margin-right:10px}
+h1{font-size:clamp(65px,9vw,162px);line-height:.96;margin:25px 0 0;-webkit-text-stroke:.035em}h2{font-size:clamp(30px,4vw,70px);margin:0 0 24px;color:var(--a);-webkit-text-stroke:.02em}
+#tags{display:flex;gap:8px}b{background:#333438;border:1px solid #ffffff29;padding:7px 11px;border-radius:6px;font-size:14px}b:first-child{background:white;color:#111;font-style:italic}p{line-height:1.55;color:#ddd;max-width:390px;margin:20px 0 28px}
+#view{display:flex;align-items:center;gap:14px;background:var(--a);color:#101010;border-radius:40px;padding:15px 26px;box-shadow:0 0 0 3px #111,0 0 0 4px #fff5}#view:hover{background:white}svg{width:24px;height:24px}
+nav{position:absolute;bottom:5%;right:5%;gap:12px}nav button{background:#27282a;transform:skew(-10deg);border:4px solid #101010;box-shadow:0 0 0 2px #fff6;border-radius:14px;overflow:hidden;width:100px;height:88px;padding:0}nav img{width:110%;transform:skew(10deg);margin-left:-5%}nav [aria-pressed=true],nav button:hover{background:var(--a);box-shadow:0 0 0 3px white;translate:0 -10px}
+footer{color:#aaa}footer button{font-size:24px;color:white}em{color:var(--a)}dialog{width:min(950px,95vw);background:#19191b;color:white;border:1px solid #555;border-radius:16px;padding:20px}dialog::backdrop{background:#000c}dialog button{float:right;font-size:24px}iframe{width:100%;height:65svh;border:none;margin:14px 0}dialog a{color:var(--a)}
+@media(max-aspect-ratio: 13/10){#art{width:76%;right:-6%;top:5%}}
+@media(max-width:760px){header,footer{height:60px;gap:12px}header small,footer span{display:none}header button{font-size:14px}main{height:max(745px,calc(100svh - 120px))}main:after{clip-path:polygon(30% 0,100% 0,100% 50%,0 60%,0 34%)}#art{width:min(118%,525px);right:0;top:10px}article{top:auto;bottom:0;left:0;padding:60px 6% 25px;width:100%;background:linear-gradient(transparent,#111 16%);transform:none}h1{font-size:58px;margin-top:12px}h2{margin-bottom:10px}p{font-size:14px;margin:12px 0 18px}nav{bottom:auto;top:15px;left:4%;right:auto;flex-direction:column}nav button{width:58px;height:54px}nav [aria-pressed=true]{translate:5px 0}footer{justify-content:space-between}.number{font-size:65vw;top:0}}
+.long h1{font-size:clamp(34px,6.2vw,115px)}.long h2{font-size:clamp(22px,3vw,54px)}@media(max-width:760px){.long h1{font-size:13vw}}</style>
+<header><strong>ZZZ</strong><small>ZENLESS ZONE ZERO<br>AGENT ARCHIVE</small><button id="info">О проекте ↗</button></header>
+<main><div class="number"></div><img id="art" alt="">
+<article><label>ХИТРЫЕ ЗАЙЦЫ</label><h1></h1><h2></h2><div id="tags"></div><p></p>
+<button id="view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 22 7V17L12 22 2 17V7Z M2 7 12 12 22 7 M12 12V22"/></svg>Смотреть в 3D　↗</button></article>
+<nav aria-label="Выбор агента"></nav></main>
+<footer><button id="prev" aria-label="Назад">←</button><div><em></em> / 03</div><button id="next" aria-label="Вперёд">→</button><div class="code"></div><span>NEW ERIDU　//　六分街</span></footer>
+<dialog><button aria-label="Закрыть">✕</button><section></section></dialog>
+<script>
+const data=[
+['anby','ЭНБИ','ДЕМАРА','A','Электро','Устрашение','Проводит ток через клинок и оглушает врагов серией ударов. В свободное время смотрит кино и оценивает бургеры.','#c2ff18','19e4d597316e4f73bcfb7e1bcc3e834b','Ghost73','ANBY DEMARA'],
+['billy','БИЛЛИ','КИД','A','Физический','Нападение','Робот с двумя револьверами и слабостью к «Звёздным рыцарям». Стреляет на ходу и держит под прицелом сразу всю арену.','#ff6349','1cfe5a2372a24376b93ce91ce4d03cae','RyunK','BILLY KID'],
+['nekomata','НЭКОМАТА','НЭКОМИЯ МАНА','S','Физический','Нападение','Нэкомия Мана любит рыбу, розыгрыши и атаки со спины. Ускользает от удара и тут же отвечает парой клинков.','#ffb332','ee7b1839253046438cab44307ff2aa5e','Ghost73','NEKOMATA']];
+const $=s=>document.querySelector(s),base='https://raw.githubusercontent.com/Gaiiiaaa-GH/ZZZdle-Assets/master/',modal=$('dialog');
+let index=0;
+data.forEach(([key,name,last],i)=>{
+ const btn=document.createElement('button');btn.innerHTML='<img alt="'+name+' '+last+'" src="'+base+'portraits/'+key+'.webp">';btn.onclick=()=>show(i);$('nav').append(btn)
+});
+function show(i){
+ index=(i+3)%3;
+ const [key,name,last,rank,type,role,bio,color,,,en]=data[index];
+ document.body.style.setProperty('--a',color);
+ $('#art').src=base+'splash_art/'+key+'.webp';
+ $('#art').style.marginTop='0';
+ $('h1').textContent=name;$('h2').textContent=last;
+ $('#tags').innerHTML=[rank,type,role].map(t=>'<b>'+t+'</b>').join('');
+ $('p').textContent=bio;$('.code').textContent=en;
+ $('.number').textContent=$('em').textContent='0'+(index+1);
+ [...$('nav').children].forEach((el,j)=>el.setAttribute('aria-pressed',j===index))
+}
+show(0);
+$('#prev').onclick=()=>show(index-1);$('#next').onclick=()=>show(index+1);
+document.onkeydown=e=>{if(!modal.open&&['ArrowLeft','ArrowRight'].includes(e.key))show(index+(e.key==='ArrowRight'?1:-1))};
+function openPanel(html){$('section').innerHTML=html;modal.showModal()}
+$('#view').onclick=()=>{
+ const id=data[index][8];openPanel(data[index][10]+' / 3D<iframe title="3D-модель" allow="fullscreen; autoplay" src="https://sketchfab.com/models/'+id+'/embed?autostart=1"></iframe><a target="_blank" rel="noopener" href="https://sketchfab.com/models/'+id+'">Модель на Sketchfab ↗</a> · '+data[index][9])
+};
+$('#info').onclick=()=>openPanel('<h2>Архив агентов</h2><p>Учебный фан-проект по Zenless Zone Zero. Выбирай агента по портрету или стрелками ← →. В режиме 3D перетаскивай модель для вращения, используй колесо для приближения.</p>Персонажи и иллюстрации © HoYoverse / COGNOSPHERE · <a href="https://github.com/Gaiiiaaa-GH/ZZZdle-Assets">ZZZdle Assets</a><p>Модели Sketchfab · Ghost73 и RyunK. Для просмотра нужен интернет и WebGL.</p>');
+$('dialog button').onclick=()=>modal.close();modal.onclose=()=>$('section').replaceChildren()
+</script></html>
+
+
