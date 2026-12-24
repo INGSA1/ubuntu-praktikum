@@ -2546,6 +2546,91 @@ textarea:focus-visible {
     }
 }
 
+/* Custom Destructive Confirmation Modal (replaces native window.confirm) */
+.btn-danger-solid {
+    background: #D92D20;
+    color: #fff;
+    border: 1px solid #D92D20;
+}
+
+.btn-danger-solid:hover {
+    background: #B42318;
+    border-color: #B42318;
+    box-shadow: 0 10px 24px -8px rgba(217, 45, 32, 0.55);
+}
+
+.confirm-modal {
+    width: min(92vw, 430px);
+    overflow: hidden;
+}
+
+.confirm-body {
+    padding: 32px 28px 26px;
+    text-align: center;
+}
+
+.confirm-icon {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 18px;
+    border-radius: 16px;
+    background: var(--err-bg);
+    border: 1px solid var(--err-border);
+    color: var(--err);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.confirm-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke-width: 2;
+}
+
+.confirm-body h3 {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin-bottom: 8px;
+}
+
+.confirm-body p {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    margin-bottom: 24px;
+}
+
+.confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+@media (max-width: 860px) {
+    .confirm-modal {
+        width: 100vw;
+        max-width: 100vw;
+    }
+    .confirm-handle {
+        background: var(--line-strong);
+    }
+    .confirm-body {
+        padding: 34px 20px 26px;
+    }
+}
+
+@media (max-width: 420px) {
+    .confirm-actions {
+        grid-template-columns: 1fr;
+    }
+    .confirm-actions .btn-danger-solid {
+        order: -1;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;

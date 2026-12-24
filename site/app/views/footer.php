@@ -27,8 +27,23 @@
     <div id="modalBody" class="modal-body"></div>
 </dialog>
 
+<dialog id="confirmModal" class="sheet-modal confirm-modal" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="sheet-handle confirm-handle" aria-hidden="true"></div>
+    <div class="confirm-body">
+        <div class="confirm-icon" aria-hidden="true">
+            <svg><use href="#icon-alert"/></svg>
+        </div>
+        <h3 id="confirmTitle">Подтвердите действие</h3>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-outline" id="confirmCancel">Назад</button>
+            <button type="button" class="btn btn-danger-solid" id="confirmOk">Подтвердить</button>
+        </div>
+    </div>
+</dialog>
+
 <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
-<script src="/assets/app.js?v=3"></script>
+<script src="/assets/app.js?v=4"></script>
 </body>
 </html>

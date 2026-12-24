@@ -503,11 +503,53 @@
         });
     }
 
-    // Confirm delete forms
+    // Custom destructive confirmation dialog (replaces native window.confirm)
+    const confirmModal = document.getElementById('confirmModal');
+    const confirmTitle = document.getElementById('confirmTitle');
+    const confirmMessage = document.getElementById('confirmMessage');
+    const confirmCancel = document.getElementById('confirmCancel');
+    const confirmOk = document.getElementById('confirmOk');
+    let pendingForm = null;
+    let pendingTrigger = null;
+
+    function closeConfirm() {
+        pendingForm = null;
+        if (confirmModal?.open) confirmModal.close();
+    }
+
+    confirmCancel?.addEventListener('click', closeConfirm);
+    confirmModal?.addEventListener('click', e => {
+        if (e.target === confirmModal) closeConfirm();
+    });
+    confirmModal?.addEventListener('close', () => {
+        pendingForm = null;
+        if (pendingTrigger && typeof pendingTrigger.focus === 'function') {
+            pendingTrigger.focus({ preventScroll: true });
+        }
+        pendingTrigger = null;
+    });
+    confirmOk?.addEventListener('click', () => {
+        if (!pendingForm) return;
+        const formToSubmit = pendingForm;
+        pendingForm = null;
+        pendingTrigger = null;
+        if (confirmModal?.open) confirmModal.close();
+        formToSubmit.dataset.confirmed = '1';
+        formToSubmit.submit();
+    });
+
     document.addEventListener('submit', e => {
         const form = e.target.closest('form[data-confirm]');
-        if (form && !window.confirm(form.dataset.confirm)) {
-            e.preventDefault();
-        }
+        if (!form || form.dataset.confirmed === '1') return;
+        e.preventDefault();
+        if (!confirmModal) return;
+
+        pendingForm = form;
+        pendingTrigger = e.submitter || document.activeElement;
+        if (confirmTitle) confirmTitle.textContent = form.dataset.confirmTitle || 'Подтвердите действие';
+        if (confirmMessage) confirmMessage.textContent = form.dataset.confirm || '';
+        if (confirmOk) confirmOk.textContent = form.dataset.confirmOk || 'Подтвердить';
+        if (!confirmModal.open) confirmModal.showModal();
+        confirmCancel?.focus({ preventScroll: true });
     });
 })();

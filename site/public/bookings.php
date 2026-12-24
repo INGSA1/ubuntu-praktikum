@@ -100,7 +100,7 @@ require __DIR__ . '/../app/views/header.php';
                         <strong class="tabular" style="font-size:18px;"><?= e(money_fmt((int)$row['total_price'])) ?></strong>
                         <?php if ($row['status'] === 'active'): ?>
                             <span class="badge badge-ok">Активна</span>
-                            <form method="post" action="/bookings.php" data-confirm="Отменить бронь №<?= (int)$row['id'] ?>?">
+                            <form method="post" action="/bookings.php" data-confirm-title="Отменить бронирование?" data-confirm="Заявка №<?= (int)$row['id'] ?> (<?= e($row['car_name']) ?>) будет переведена в статус «Отменена». Даты снова станут свободны." data-confirm-ok="Отменить бронь">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="action" value="cancel">
                                 <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">

@@ -79,7 +79,7 @@ require __DIR__ . '/../../app/views/header.php';
                         <td>
                             <div class="admin-actions">
                                 <a href="/admin/car_edit.php?id=<?= (int)$car['id'] ?>" class="btn btn-outline btn-sm">Изменить</a>
-                                <form method="post" action="/admin/car_delete.php" data-confirm="Удалить автомобиль «<?= e($car['name']) ?>»? Связанные брони также будут удалены.">
+                                <form method="post" action="/admin/car_delete.php" data-confirm-title="Удалить автомобиль?" data-confirm="Модель «<?= e($car['name']) ?>» и связанные с ней бронирования будут удалены без возможности восстановления." data-confirm-ok="Удалить">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="id" value="<?= (int)$car['id'] ?>">
                                     <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
