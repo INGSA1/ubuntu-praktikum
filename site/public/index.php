@@ -66,7 +66,7 @@ $stmt->execute();
 $cars = $stmt->fetchAll();
 
 $featured = $pdo->query(
-    'SELECT c.id, c.name, c.rate, c.hp, c.transmission, c.image_url, cat.title AS category
+    'SELECT c.id, c.name, c.rate, c.hp, c.acceleration, c.transmission, c.image_url, cat.title AS category
      FROM cars c JOIN categories cat ON cat.id = c.category_id
      WHERE c.is_published = 1 ORDER BY c.id ASC LIMIT 1'
 )->fetch();
@@ -91,59 +91,98 @@ require __DIR__ . '/../app/views/header.php';
 
 <section class="hero">
     <div class="wrap hero-inner">
-        <div class="hero-kicker">Москва · Учебный стенд 23ИСС2</div>
-        <h1>Аренда авто<br>премиум-класса</h1>
-        <p class="hero-lead">Выберите автомобиль для деловой встречи, поездки за город или особого события. Данные каталога и бронирования хранятся в MariaDB.</p>
-        <div class="hero-actions">
-            <a href="#fleet" class="btn btn-primary">Смотреть автопарк <svg><use href="#icon-arrow"/></svg></a>
-            <a href="/search.php" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.28);">Расширенный поиск</a>
+        <div class="hero-copy">
+            <div class="hero-index">01 / Москва</div>
+            <h1>Аренда авто<br>премиум-класса</h1>
+            <p class="hero-lead">Спорткары, суперкары и флагманские внедорожники для деловых встреч, маршрутов за город и особых событий.</p>
+
+            <div class="hero-hubs" role="group" aria-label="Выбор пункта выдачи">
+                <span class="hub-label">Хабы:</span>
+                <?php foreach ($locations as $idx => $loc): ?>
+                    <button type="button" class="hub-pill <?= $idx === 0 ? 'is-selected' : '' ?>" data-hub-id="<?= (int)$loc['id'] ?>">
+                        <svg><use href="#icon-pin"/></svg>
+                        <?= e($loc['name']) ?>
+                    </button>
+                <?php endforeach; ?>
+            </div>
+
+            <div class="hero-actions">
+                <a href="#fleet" class="btn btn-primary">Смотреть автопарк <svg><use href="#icon-arrow"/></svg></a>
+                <a href="/about.php" class="btn btn-glass">Условия аренды</a>
+            </div>
         </div>
+
         <?php if ($featured): ?>
-            <a href="/car.php?id=<?= (int)$featured['id'] ?>" class="hero-featured">
-                <?= e($featured['name']) ?> · <?= e(money_fmt((int)$featured['rate'])) ?>/сут
-                <svg><use href="#icon-arrow"/></svg>
-            </a>
+            <?php
+            $featuredJson = json_encode([
+                'id' => (int)$featured['id'],
+                'name' => $featured['name'],
+                'category' => $featured['category'],
+                'rate' => (int)$featured['rate'],
+                'hp' => (int)$featured['hp'],
+                'acceleration' => $featured['acceleration'],
+                'transmission' => $featured['transmission'],
+                'image_url' => safe_image_url($featured['image_url']),
+            ], JSON_UNESCAPED_UNICODE);
+            ?>
+            <aside class="hero-spotlight">
+                <div class="spotlight-top">
+                    <span class="spotlight-kicker">Модель недели</span>
+                    <a href="/car.php?id=<?= (int)$featured['id'] ?>" class="spotlight-arrow" aria-label="Открыть <?= e($featured['name']) ?>">
+                        <svg><use href="#icon-arrow-up-right"/></svg>
+                    </a>
+                </div>
+                <h2><?= e($featured['name']) ?></h2>
+                <div class="spotlight-stats">
+                    <div><span>Мощность</span><strong><?= (int)$featured['hp'] ?> л.с.</strong></div>
+                    <div><span>0–100</span><strong><?= e($featured['acceleration']) ?></strong></div>
+                    <div><span>Сутки</span><strong><?= e(number_format((int)$featured['rate'], 0, ',', ' ')) ?> ₽</strong></div>
+                </div>
+                <button type="button" class="btn btn-primary btn-block btn-sm" data-quick-car='<?= e($featuredJson) ?>'>Быстрая бронь</button>
+            </aside>
         <?php endif; ?>
     </div>
 </section>
 
 <div class="wrap search-bar-wrap">
-    <form id="availabilityForm" class="booking-bar" action="/#fleet" method="get">
-        <div class="bar-field">
-            <svg><use href="#icon-pin"/></svg>
-            <div class="bar-field-body">
-                <label for="availPlace">Место получения</label>
-                <select id="availPlace" name="location_id">
-                    <?php foreach ($locations as $loc): ?>
-                        <option value="<?= (int)$loc['id'] ?>"><?= e($loc['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
+    <div class="booking-bar-shell">
+        <form id="availabilityForm" class="booking-bar" action="/#fleet" method="get">
+            <div class="bar-field">
+                <svg><use href="#icon-pin"/></svg>
+                <div class="bar-field-body">
+                    <label for="availPlace">Место получения</label>
+                    <select id="availPlace" name="location_id">
+                        <?php foreach ($locations as $loc): ?>
+                            <option value="<?= (int)$loc['id'] ?>"><?= e($loc['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
-        </div>
-        <div class="bar-field">
-            <svg><use href="#icon-cal"/></svg>
-            <div class="bar-field-body">
-                <label for="availStart">Дата получения</label>
-                <input type="date" id="availStart" name="from" min="<?= e($today) ?>" value="<?= e($defaultFrom) ?>" required>
+            <div class="bar-field">
+                <svg><use href="#icon-cal"/></svg>
+                <div class="bar-field-body">
+                    <label for="availStart">Дата получения</label>
+                    <input type="date" id="availStart" name="from" min="<?= e($today) ?>" value="<?= e($defaultFrom) ?>" required>
+                </div>
             </div>
-        </div>
-        <div class="bar-field">
-            <svg><use href="#icon-cal"/></svg>
-            <div class="bar-field-body">
-                <label for="availEnd">Дата возврата</label>
-                <input type="date" id="availEnd" name="to" min="<?= e($defaultFrom) ?>" value="<?= e($defaultTo) ?>" required>
+            <div class="bar-field">
+                <svg><use href="#icon-cal"/></svg>
+                <div class="bar-field-body">
+                    <label for="availEnd">Дата возврата</label>
+                    <input type="date" id="availEnd" name="to" min="<?= e($defaultFrom) ?>" value="<?= e($defaultTo) ?>" required>
+                </div>
             </div>
-        </div>
-        <button type="submit" class="btn btn-primary">
-            Проверить даты <svg><use href="#icon-arrow"/></svg>
-        </button>
-    </form>
+            <button type="submit" class="btn btn-primary">
+                Проверить даты <svg><use href="#icon-arrow"/></svg>
+            </button>
+        </form>
+    </div>
 </div>
 
 <section id="fleet" class="wrap">
     <div class="section-head">
-        <h2>Автопарк <sup class="count-sup tabular"><?= $total ?></sup></h2>
-        <span style="font-size:13px;color:var(--ink-subtle);">Страница <?= $page ?> из <?= $pages ?></span>
+        <h2>Автопарк <sup class="count-sup" id="fleetCount"><?= $total ?></sup></h2>
+        <span class="section-meta" id="fleetMeta">СТР. <?= $page ?> / <?= $pages ?></span>
     </div>
 
     <div class="toolbar">
@@ -158,11 +197,16 @@ require __DIR__ . '/../app/views/header.php';
             <?php if ($catSlug !== ''): ?>
                 <input type="hidden" name="category" value="<?= e($catSlug) ?>">
             <?php endif; ?>
+            <button type="button" class="fav-filter-btn" id="favFilterBtn" aria-pressed="false">
+                <svg><use href="#icon-heart"/></svg>
+                Избранное
+                <span class="fav-count" id="favFilterCount">0</span>
+            </button>
             <div class="search-pill">
                 <svg><use href="#icon-search"/></svg>
                 <input type="search" name="q" value="<?= e($queryTerm) ?>" placeholder="Марка или модель" aria-label="Поиск по каталогу">
             </div>
-            <select name="sort" class="sort-select" aria-label="Сортировка" onchange="this.form.submit()">
+            <select name="sort" id="fleetSort" class="sort-select" aria-label="Сортировка">
                 <option value="popular" <?= $sortKey === 'popular' ? 'selected' : '' ?>>По популярности</option>
                 <option value="price_asc" <?= $sortKey === 'price_asc' ? 'selected' : '' ?>>Сначала дешевле</option>
                 <option value="price_desc" <?= $sortKey === 'price_desc' ? 'selected' : '' ?>>Сначала дороже</option>
@@ -178,76 +222,88 @@ require __DIR__ . '/../app/views/header.php';
         <?php endif; ?>
     </div>
 
-    <?php if (!$cars): ?>
-        <div class="empty-state">
-            <h3>Подходящих автомобилей не найдено</h3>
-            <p>Попробуйте изменить категорию или поисковый запрос.</p>
-            <a href="/#fleet" class="btn btn-dark">Показать весь автопарк</a>
-        </div>
-    <?php else: ?>
-        <div class="car-grid">
-            <?php foreach ($cars as $car): ?>
-                <?php
-                $quickData = json_encode([
-                    'id' => (int)$car['id'],
-                    'name' => $car['name'],
-                    'category' => $car['category'],
-                    'rate' => (int)$car['rate'],
-                    'hp' => (int)$car['hp'],
-                    'transmission' => $car['transmission'],
-                    'image_url' => safe_image_url($car['image_url']),
-                ], JSON_UNESCAPED_UNICODE);
-                ?>
-                <article class="car-card" data-car-id="<?= (int)$car['id'] ?>">
-                    <div class="car-media">
-                        <a href="/car.php?id=<?= (int)$car['id'] ?>">
-                            <img src="<?= e(safe_image_url($car['image_url'])) ?>" alt="<?= e($car['name']) ?>" loading="lazy">
-                        </a>
-                        <span class="car-badge"><?= e($car['category']) ?></span>
-                        <button type="button" class="fav-btn" data-fav-id="<?= (int)$car['id'] ?>" aria-label="Добавить <?= e($car['name']) ?> в избранное" aria-pressed="false">
-                            <svg><use href="#icon-heart"/></svg>
-                        </button>
-                    </div>
-                    <div class="car-body">
-                        <h3 class="car-title"><a href="/car.php?id=<?= (int)$car['id'] ?>"><?= e($car['name']) ?></a></h3>
-                        <p class="car-specs">
-                            <span class="tabular"><?= (int)$car['hp'] ?> л. с.</span>
-                            <span class="dot">·</span>
-                            <span><?= e(seats_label((int)$car['seats'])) ?></span>
-                            <span class="dot">·</span>
-                            <span><?= e($car['acceleration']) ?></span>
-                        </p>
-                        <div class="car-foot">
-                            <div class="car-price">
-                                <strong class="tabular"><?= e(money_fmt((int)$car['rate'])) ?></strong>
-                                <small>/ сутки</small>
+    <div id="fleetResults">
+        <?php if (!$cars): ?>
+            <div class="empty-state">
+                <h3>Подходящих автомобилей не найдено</h3>
+                <p>Попробуйте изменить категорию или поисковый запрос.</p>
+                <a href="/#fleet" class="btn btn-dark">Показать весь автопарк</a>
+            </div>
+        <?php else: ?>
+            <div class="car-grid">
+                <?php foreach ($cars as $car): ?>
+                    <?php
+                    $powerPct = min(100, max(20, (int)round(((int)$car['hp'] / 750) * 100)));
+                    $quickData = json_encode([
+                        'id' => (int)$car['id'],
+                        'name' => $car['name'],
+                        'category' => $car['category'],
+                        'rate' => (int)$car['rate'],
+                        'hp' => (int)$car['hp'],
+                        'acceleration' => $car['acceleration'],
+                        'transmission' => $car['transmission'],
+                        'image_url' => safe_image_url($car['image_url']),
+                    ], JSON_UNESCAPED_UNICODE);
+                    ?>
+                    <article class="car-card" data-car-id="<?= (int)$car['id'] ?>">
+                        <div class="car-media">
+                            <a href="/car.php?id=<?= (int)$car['id'] ?>">
+                                <img src="<?= e(safe_image_url($car['image_url'])) ?>" alt="<?= e($car['name']) ?>" loading="lazy">
+                            </a>
+                            <span class="car-badge"><?= e($car['category']) ?></span>
+                            <span class="car-accel-badge">0–100 · <?= e($car['acceleration']) ?></span>
+                            <button type="button" class="fav-btn" data-fav-id="<?= (int)$car['id'] ?>" aria-label="Добавить <?= e($car['name']) ?> в избранное" aria-pressed="false">
+                                <svg><use href="#icon-heart"/></svg>
+                            </button>
+                        </div>
+                        <div class="car-body">
+                            <h3 class="car-title"><a href="/car.php?id=<?= (int)$car['id'] ?>"><?= e($car['name']) ?></a></h3>
+                            <p class="car-specs">
+                                <span><?= e($car['transmission']) ?></span>
+                                <span class="dot">·</span>
+                                <span><?= e(seats_label((int)$car['seats'])) ?></span>
+                            </p>
+                            <div class="power-meter" aria-label="Мощность <?= (int)$car['hp'] ?> лошадиных сил">
+                                <div class="power-meter-head">
+                                    <span>Мощность</span>
+                                    <strong><?= (int)$car['hp'] ?> л. с.</strong>
+                                </div>
+                                <div class="power-track">
+                                    <div class="power-fill" style="--power-pct: <?= $powerPct ?>%;"></div>
+                                </div>
                             </div>
-                            <div class="card-actions">
-                                <button type="button" class="btn btn-outline btn-sm" data-quick-car='<?= e($quickData) ?>'>Бронь</button>
-                                <a href="/car.php?id=<?= (int)$car['id'] ?>" class="go-btn" aria-label="Подробнее о <?= e($car['name']) ?>">
-                                    <svg><use href="#icon-arrow"/></svg>
-                                </a>
+                            <div class="car-foot">
+                                <div class="car-price">
+                                    <strong class="mono"><?= e(money_fmt((int)$car['rate'])) ?></strong>
+                                    <small>/ сутки</small>
+                                </div>
+                                <div class="card-actions">
+                                    <button type="button" class="btn btn-outline btn-sm" data-quick-car='<?= e($quickData) ?>'>Бронь</button>
+                                    <a href="/car.php?id=<?= (int)$car['id'] ?>" class="go-btn" aria-label="Подробнее о <?= e($car['name']) ?>">
+                                        <svg><use href="#icon-arrow"/></svg>
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </article>
-            <?php endforeach; ?>
-        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
 
-        <?php if ($pages > 1): ?>
-            <nav class="pagination" aria-label="Навигация по страницам">
-                <?php if ($page > 1): ?>
-                    <a class="page-link" href="<?= e(page_url($page - 1, $catSlug, $sortKey, $queryTerm)) ?>">← Назад</a>
-                <?php endif; ?>
-                <?php for ($i = 1; $i <= $pages; $i++): ?>
-                    <a class="page-link <?= $i === $page ? 'is-active' : '' ?>" href="<?= e(page_url($i, $catSlug, $sortKey, $queryTerm)) ?>" aria-current="<?= $i === $page ? 'page' : 'false' ?>"><?= $i ?></a>
-                <?php endfor; ?>
-                <?php if ($page < $pages): ?>
-                    <a class="page-link" href="<?= e(page_url($page + 1, $catSlug, $sortKey, $queryTerm)) ?>">Вперёд →</a>
-                <?php endif; ?>
-            </nav>
+            <?php if ($pages > 1): ?>
+                <nav class="pagination" aria-label="Навигация по страницам">
+                    <?php if ($page > 1): ?>
+                        <a class="page-link" href="<?= e(page_url($page - 1, $catSlug, $sortKey, $queryTerm)) ?>">← Назад</a>
+                    <?php endif; ?>
+                    <?php for ($i = 1; $i <= $pages; $i++): ?>
+                        <a class="page-link <?= $i === $page ? 'is-active' : '' ?>" href="<?= e(page_url($i, $catSlug, $sortKey, $queryTerm)) ?>" aria-current="<?= $i === $page ? 'page' : 'false' ?>"><?= $i ?></a>
+                    <?php endfor; ?>
+                    <?php if ($page < $pages): ?>
+                        <a class="page-link" href="<?= e(page_url($page + 1, $catSlug, $sortKey, $queryTerm)) ?>">Вперёд →</a>
+                    <?php endif; ?>
+                </nav>
+            <?php endif; ?>
         <?php endif; ?>
-    <?php endif; ?>
+    </div>
 </section>
 
 <section id="faq" class="wrap faq-section">
@@ -255,15 +311,15 @@ require __DIR__ . '/../app/views/header.php';
     <div class="faq-list">
         <details>
             <summary>Как забронировать автомобиль?</summary>
-            <p>Выберите даты и свободный автомобиль через форму выше или перейдите в карточку модели. Подтверждённая бронь сохраняется в таблице reservations базы данных MariaDB.</p>
+            <p>Выберите пункт выдачи, даты и подходящую модель. Подтвердите заявку через быстрый конфигуратор или на странице автомобиля — бронь мгновенно фиксируется за выбранными датами.</p>
         </details>
         <details>
             <summary>Что входит в стоимость аренды?</summary>
-            <p>В демонстрационный тариф включены страхование и лимит пробега 250 км в сутки. Топливо оплачивается отдельно. Выдача и возврат происходят в выбранном пункте в 12:00 по Москве.</p>
+            <p>В демонстрационный тариф включены страхование и лимит пробега 250 км в сутки. Топливо оплачивается отдельно. Выдача и возврат происходят в выбранном хабе в 12:00 по Москве.</p>
         </details>
         <details>
             <summary>Как отменить бронь?</summary>
-            <p>Откройте раздел «Мои брони» — там доступны активные бронирования текущей браузерной сессии или вашего аккаунта. Отмена выполняется защищённым POST-запросом с CSRF-токеном.</p>
+            <p>Откройте раздел «Мои брони» — там доступны все активные заявки. Отмена бесплатная в любое время и выполняется в один клик с подтверждением.</p>
         </details>
     </div>
 </section>

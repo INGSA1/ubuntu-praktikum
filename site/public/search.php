@@ -39,7 +39,7 @@ $page = min($page, $pages);
 $offset = ($page - 1) * $perPage;
 
 $stmt = $pdo->prepare(
-    "SELECT c.id, c.name, c.summary, c.rate, c.hp, c.seats, c.acceleration, c.image_url, cat.title AS category
+    "SELECT c.id, c.name, c.summary, c.rate, c.hp, c.seats, c.transmission, c.acceleration, c.image_url, cat.title AS category
      FROM cars c
      JOIN categories cat ON cat.id = c.category_id
      WHERE $whereSql
@@ -62,7 +62,7 @@ require __DIR__ . '/../app/views/header.php';
 <div class="container">
     <div class="page-head">
         <h1>Поиск автомобиля</h1>
-        <p>Подготовленные SQL-запросы (PDO LIKE) с защитой от инъекций и постраничным выводом.</p>
+        <p>Подберите модель по марке, типу двигателя, классу или характеристикам.</p>
     </div>
 
     <form method="get" action="/search.php" class="search-hero-form">
@@ -77,7 +77,7 @@ require __DIR__ . '/../app/views/header.php';
     </form>
 
     <div class="status-bar">
-        <span>Найдено автомобилей: <strong class="tabular"><?= $total ?></strong><?= $q !== '' ? ' по запросу «' . e($q) . '»' : '' ?></span>
+        <span>Найдено автомобилей: <strong class="mono"><?= $total ?></strong><?= $q !== '' ? ' по запросу «' . e($q) . '»' : '' ?></span>
         <?php if ($q !== '' || $catSlug !== ''): ?>
             <a href="/search.php">Сбросить поиск</a>
         <?php endif; ?>
@@ -92,25 +92,37 @@ require __DIR__ . '/../app/views/header.php';
     <?php else: ?>
         <div class="car-grid">
             <?php foreach ($items as $car): ?>
-                <article class="car-card">
+                <?php $powerPct = min(100, max(20, (int)round(((int)$car['hp'] / 750) * 100))); ?>
+                <article class="car-card" data-car-id="<?= (int)$car['id'] ?>">
                     <div class="car-media">
                         <a href="/car.php?id=<?= (int)$car['id'] ?>">
                             <img src="<?= e(safe_image_url($car['image_url'])) ?>" alt="<?= e($car['name']) ?>" loading="lazy">
                         </a>
                         <span class="car-badge"><?= e($car['category']) ?></span>
+                        <span class="car-accel-badge">0–100 · <?= e($car['acceleration']) ?></span>
+                        <button type="button" class="fav-btn" data-fav-id="<?= (int)$car['id'] ?>" aria-label="Добавить <?= e($car['name']) ?> в избранное" aria-pressed="false">
+                            <svg><use href="#icon-heart"/></svg>
+                        </button>
                     </div>
                     <div class="car-body">
                         <h3 class="car-title"><a href="/car.php?id=<?= (int)$car['id'] ?>"><?= e($car['name']) ?></a></h3>
                         <p class="car-specs">
-                            <span class="tabular"><?= (int)$car['hp'] ?> л. с.</span>
+                            <span><?= e($car['transmission']) ?></span>
                             <span class="dot">·</span>
                             <span><?= e(seats_label((int)$car['seats'])) ?></span>
-                            <span class="dot">·</span>
-                            <span><?= e($car['acceleration']) ?></span>
                         </p>
+                        <div class="power-meter">
+                            <div class="power-meter-head">
+                                <span>Мощность</span>
+                                <strong><?= (int)$car['hp'] ?> л. с.</strong>
+                            </div>
+                            <div class="power-track">
+                                <div class="power-fill" style="--power-pct: <?= $powerPct ?>%;"></div>
+                            </div>
+                        </div>
                         <div class="car-foot">
                             <div class="car-price">
-                                <strong class="tabular"><?= e(money_fmt((int)$car['rate'])) ?></strong>
+                                <strong class="mono"><?= e(money_fmt((int)$car['rate'])) ?></strong>
                                 <small>/ сутки</small>
                             </div>
                             <a href="/car.php?id=<?= (int)$car['id'] ?>" class="go-btn" aria-label="Открыть <?= e($car['name']) ?>">

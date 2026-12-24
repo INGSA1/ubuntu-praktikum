@@ -175,23 +175,34 @@ require __DIR__ . '/../app/views/header.php';
             </div>
             <div class="car-grid">
                 <?php foreach ($related as $item): ?>
-                    <article class="car-card">
+                    <?php $powerPct = min(100, max(20, (int)round(((int)$item['hp'] / 750) * 100))); ?>
+                    <article class="car-card" data-car-id="<?= (int)$item['id'] ?>">
                         <div class="car-media">
                             <a href="/car.php?id=<?= (int)$item['id'] ?>">
                                 <img src="<?= e(safe_image_url($item['image_url'])) ?>" alt="<?= e($item['name']) ?>" loading="lazy">
                             </a>
                             <span class="car-badge"><?= e($item['category']) ?></span>
+                            <span class="car-accel-badge">0–100 · <?= e($item['acceleration']) ?></span>
                         </div>
                         <div class="car-body">
                             <h3 class="car-title"><a href="/car.php?id=<?= (int)$item['id'] ?>"><?= e($item['name']) ?></a></h3>
                             <p class="car-specs">
-                                <span class="tabular"><?= (int)$item['hp'] ?> л. с.</span>
+                                <span><?= (int)$item['hp'] ?> л. с.</span>
                                 <span class="dot">·</span>
                                 <span><?= e(seats_label((int)$item['seats'])) ?></span>
                             </p>
+                            <div class="power-meter">
+                                <div class="power-meter-head">
+                                    <span>Мощность</span>
+                                    <strong><?= (int)$item['hp'] ?> л. с.</strong>
+                                </div>
+                                <div class="power-track">
+                                    <div class="power-fill" style="--power-pct: <?= $powerPct ?>%;"></div>
+                                </div>
+                            </div>
                             <div class="car-foot">
                                 <div class="car-price">
-                                    <strong class="tabular"><?= e(money_fmt((int)$item['rate'])) ?></strong>
+                                    <strong class="mono"><?= e(money_fmt((int)$item['rate'])) ?></strong>
                                     <small>/ сутки</small>
                                 </div>
                                 <a href="/car.php?id=<?= (int)$item['id'] ?>" class="go-btn" aria-label="Подробнее">

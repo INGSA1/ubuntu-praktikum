@@ -7,7 +7,7 @@
                 <span class="logo-mark" aria-hidden="true"></span>
                 <span class="logo-word">CityDrive<span>Tech</span></span>
             </a>
-            <p class="footer-note">Учебный проект команды 1 · 23ИСС2 на чистой Ubuntu 24.04 (nginx + PHP 8.3-FPM + MariaDB). Тарифы демонстрационные, оплата и выдача машин не производятся.</p>
+            <p class="footer-note">Аренда премиальных автомобилей в Москве. Демонстрационный учебный проект команды 1 · 23ИСС2 (Ubuntu 24.04, nginx, PHP 8.3-FPM, MariaDB). Платежи и выдача машин не выполняются.</p>
         </div>
         <div class="footer-links">
             <a href="/#fleet">Автопарк</a>
@@ -19,13 +19,16 @@
     </div>
 </footer>
 
-<dialog id="quickModal" class="sheet-modal" aria-label="Окно деталей автомобиля">
+<dialog id="quickModal" class="sheet-modal" aria-label="Быстрое бронирование автомобиля">
+    <div class="sheet-handle" aria-hidden="true"></div>
     <button type="button" class="modal-close" id="modalClose" aria-label="Закрыть">
         <svg><use href="#icon-close"/></svg>
     </button>
     <div id="modalBody" class="modal-body"></div>
 </dialog>
 
-<script src="/assets/app.js?v=2"></script>
+<div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+<script src="/assets/app.js?v=3"></script>
 </body>
 </html>
