@@ -1,0 +1,6 @@
+[Unit]
+Description=Backup CityDriveTech (team01) site and MariaDB database
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/team01-backup.sh

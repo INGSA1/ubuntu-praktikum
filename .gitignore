@@ -1,0 +1,11 @@
+.env
+*.log
+*.bak
+*.bak-*
+vendor/
+site/public/uploads/*
+!site/public/uploads/.gitkeep
+!site/public/uploads/.htaccess
+site/logs/*
+!site/logs/.gitkeep
+.DS_Store
