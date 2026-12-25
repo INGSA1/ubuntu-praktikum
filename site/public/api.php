@@ -25,34 +25,29 @@ if (!is_array($data)) {
 
 $action = (string)($data['action'] ?? '');
 $pdo = db();
-$ownerHash = session_owner_hash();
 $user = current_user();
+if (!$user && in_array($action, ['book', 'mine', 'cancel'], true)) {
+    if ($action === 'book' && csrf_verify()) {
+        remember_booking((int)($data['car_id'] ?? 0), $data);
+    }
+    json_reply(['error' => 'Войдите в аккаунт или зарегистрируйтесь.', 'login' => '/login.php'], 401);
+}
+if (in_array($action, ['book', 'cancel'], true) && !csrf_verify()) {
+    json_reply(['error' => 'Обновите страницу и повторите попытку.'], 403);
+}
 
 try {
     if ($action === 'mine') {
-        if ($user) {
-            $stmt = $pdo->prepare(
-                "SELECT r.id, r.car_id, r.pickup_date, r.dropoff_date, r.total_price, r.status,
-                        c.name AS car_name, l.name AS location_name
-                 FROM reservations r
-                 JOIN cars c ON c.id = r.car_id
-                 JOIN locations l ON l.id = r.location_id
-                 WHERE r.user_id = ? OR r.session_owner = ?
-                 ORDER BY r.id DESC"
-            );
-            $stmt->execute([(int)$user['id'], $ownerHash]);
-        } else {
-            $stmt = $pdo->prepare(
-                "SELECT r.id, r.car_id, r.pickup_date, r.dropoff_date, r.total_price, r.status,
-                        c.name AS car_name, l.name AS location_name
-                 FROM reservations r
-                 JOIN cars c ON c.id = r.car_id
-                 JOIN locations l ON l.id = r.location_id
-                 WHERE r.session_owner = ?
-                 ORDER BY r.id DESC"
-            );
-            $stmt->execute([$ownerHash]);
-        }
+        $stmt = $pdo->prepare(
+            "SELECT r.id, r.car_id, r.pickup_date, r.dropoff_date, r.total_price, r.status,
+                    c.name AS car_name, l.name AS location_name
+             FROM reservations r
+             JOIN cars c ON c.id = r.car_id
+             JOIN locations l ON l.id = r.location_id
+             WHERE r.user_id = ?
+             ORDER BY r.id DESC"
+        );
+        $stmt->execute([(int)$user['id']]);
         json_reply(['items' => $stmt->fetchAll()]);
     }
 
@@ -61,18 +56,13 @@ try {
         if ($id <= 0) {
             json_reply(['error' => 'Неверный ID брони'], 422);
         }
-        if ($user) {
-            $stmt = $pdo->prepare(
-                "UPDATE reservations SET status = 'cancelled'
-                 WHERE id = ? AND status = 'active' AND (user_id = ? OR session_owner = ?)"
-            );
-            $stmt->execute([$id, (int)$user['id'], $ownerHash]);
-        } else {
-            $stmt = $pdo->prepare(
-                "UPDATE reservations SET status = 'cancelled'
-                 WHERE id = ? AND status = 'active' AND session_owner = ?"
-            );
-            $stmt->execute([$id, $ownerHash]);
+        $stmt = $pdo->prepare(
+            "UPDATE reservations SET status = 'cancelled'
+             WHERE id = ? AND status = 'active' AND user_id = ?"
+        );
+        $stmt->execute([$id, (int)$user['id']]);
+        if (!$stmt->rowCount()) {
+            json_reply(['error' => 'Бронь не найдена или уже отменена.'], 404);
         }
         json_reply(['ok' => true]);
     }
@@ -96,10 +86,11 @@ try {
     if ($action === 'book') {
         $carId = (int)($data['car_id'] ?? 0);
         $locId = (int)($data['location_id'] ?? 0);
-        $res = create_booking($pdo, $carId, $locId, $from, $to, $user ? (int)$user['id'] : null, $ownerHash);
+        $res = create_booking($pdo, $carId, $locId, $from, $to, (int)$user['id'], session_owner_hash());
         if (!$res['ok']) {
             json_reply(['error' => $res['error']], (int)($res['code'] ?? 409));
         }
+        unset($_SESSION['pending_booking']);
         json_reply($res);
     }
 

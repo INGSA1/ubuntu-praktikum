@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../app/functions.php';
 
+header('Cache-Control: no-store');
+$user = require_login();
 $pdo = db();
-$user = current_user();
-$ownerHash = session_owner_hash();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'cancel') {
     if (!csrf_verify()) {
@@ -15,19 +15,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'cance
     }
     $resId = (int)($_POST['id'] ?? 0);
     if ($resId > 0) {
-        if ($user) {
-            $stmt = $pdo->prepare(
-                "UPDATE reservations SET status = 'cancelled'
-                 WHERE id = ? AND status = 'active' AND (user_id = ? OR session_owner = ?)"
-            );
-            $stmt->execute([$resId, (int)$user['id'], $ownerHash]);
-        } else {
-            $stmt = $pdo->prepare(
-                "UPDATE reservations SET status = 'cancelled'
-                 WHERE id = ? AND status = 'active' AND session_owner = ?"
-            );
-            $stmt->execute([$resId, $ownerHash]);
-        }
+        $stmt = $pdo->prepare(
+            "UPDATE reservations SET status = 'cancelled'
+             WHERE id = ? AND status = 'active' AND user_id = ?"
+        );
+        $stmt->execute([$resId, (int)$user['id']]);
         if ($stmt->rowCount() > 0) {
             set_flash('success', 'Бронь №' . $resId . ' отменена.');
         } else {
@@ -38,29 +30,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'cance
     exit;
 }
 
-if ($user) {
-    $stmt = $pdo->prepare(
-        'SELECT r.id, r.pickup_date, r.dropoff_date, r.total_price, r.status, r.created_at,
-                c.id AS car_id, c.name AS car_name, c.image_url, l.name AS location_name
-         FROM reservations r
-         JOIN cars c ON c.id = r.car_id
-         JOIN locations l ON l.id = r.location_id
-         WHERE r.user_id = ? OR r.session_owner = ?
-         ORDER BY r.id DESC'
-    );
-    $stmt->execute([(int)$user['id'], $ownerHash]);
-} else {
-    $stmt = $pdo->prepare(
-        'SELECT r.id, r.pickup_date, r.dropoff_date, r.total_price, r.status, r.created_at,
-                c.id AS car_id, c.name AS car_name, c.image_url, l.name AS location_name
-         FROM reservations r
-         JOIN cars c ON c.id = r.car_id
-         JOIN locations l ON l.id = r.location_id
-         WHERE r.session_owner = ?
-         ORDER BY r.id DESC'
-    );
-    $stmt->execute([$ownerHash]);
-}
+$stmt = $pdo->prepare(
+    'SELECT r.id, r.pickup_date, r.dropoff_date, r.total_price, r.status, r.created_at,
+            c.id AS car_id, c.name AS car_name, c.image_url, l.name AS location_name
+     FROM reservations r
+     JOIN cars c ON c.id = r.car_id
+     JOIN locations l ON l.id = r.location_id
+     WHERE r.user_id = ?
+     ORDER BY r.id DESC'
+);
+$stmt->execute([(int)$user['id']]);
 $rows = $stmt->fetchAll();
 
 $pageTitle = 'Мои бронирования — CityDriveTech';
@@ -71,7 +50,7 @@ require __DIR__ . '/../app/views/header.php';
 <div class="container">
     <div class="page-head">
         <h1>Мои бронирования</h1>
-        <p><?= $user ? 'Заявки вашего аккаунта ' . e($user['email']) : 'Заявки текущей браузерной сессии. Войдите в аккаунт, чтобы сохранять историю на всех устройствах.' ?></p>
+        <p>Заявки вашего аккаунта <?= e($user['email']) ?></p>
     </div>
 
     <?php if (!$rows): ?>

@@ -44,6 +44,7 @@
 
 <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
-<script src="/assets/app.js?v=4"></script>
+<script id="city-app" src="/assets/app.js?v=auth26" data-account="<?= current_user() ? '1' : '0' ?>" data-csrf="<?= e(csrf_token()) ?>"></script>
+<?php if (!empty($extraFooterHtml)) echo $extraFooterHtml . "\n"; ?>
 </body>
 </html>

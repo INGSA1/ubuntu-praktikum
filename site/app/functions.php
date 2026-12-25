@@ -127,9 +127,13 @@ function create_booking(
     int $locationId,
     string $from,
     string $to,
-    ?int $userId,
+    int $userId,
     string $ownerHash
 ): array {
+    $account = current_user();
+    if (!$account || $userId <= 0 || $userId !== (int)$account['id']) {
+        return ['ok' => false, 'code' => 401, 'error' => 'Для бронирования требуется вход.'];
+    }
     $dateCheck = validate_booking_dates($from, $to);
     if (!$dateCheck['ok']) {
         return ['ok' => false, 'code' => 422, 'error' => $dateCheck['error']];
@@ -240,4 +244,34 @@ function handle_car_image_upload(array $file): array
     @chmod($dest, 0644);
 
     return ['ok' => true, 'path' => '/uploads/' . $filename, 'error' => ''];
+}
+
+
+function remember_booking(int $carId, array $fields): void
+{
+    start_app_session();
+    unset($_SESSION['pending_booking']);
+    $location = (int)($fields['location_id'] ?? 0);
+    $from = $fields['from'] ?? null;
+    $to = $fields['to'] ?? null;
+    if ($carId < 1 || $location < 1 || !is_string($from) || !is_string($to)
+        || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $from)
+        || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $to)) {
+        return;
+    }
+    $_SESSION['pending_booking'] = [
+        'id' => $carId, 'location_id' => $location, 'from' => $from, 'to' => $to,
+        'expires' => time() + 1800,
+    ];
+}
+
+function pending_booking(): ?array
+{
+    start_app_session();
+    $pending = $_SESSION['pending_booking'] ?? null;
+    if (!$pending || $pending['expires'] < time()) {
+        unset($_SESSION['pending_booking']);
+        return null;
+    }
+    return $pending;
 }

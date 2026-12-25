@@ -3,6 +3,7 @@
 *.bak
 *.bak-*
 vendor/
+!site/public/assets/vendor/
 site/public/uploads/*
 !site/public/uploads/.gitkeep
 !site/public/uploads/.htaccess

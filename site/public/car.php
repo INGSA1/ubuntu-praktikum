@@ -29,24 +29,36 @@ if (!$car) {
 
 $locations = $pdo->query('SELECT id, name, address FROM locations ORDER BY id')->fetchAll();
 
+$user = current_user();
+$draft = [];
+if ($user && isset($_GET['resume']) && ($saved = pending_booking()) && $saved['id'] === (int)$id) {
+    $draft = $saved;
+    unset($_SESSION['pending_booking']);
+}
 $today = date('Y-m-d');
-$fromVal = (string)($_POST['from'] ?? date('Y-m-d', strtotime('+1 day')));
-$toVal = (string)($_POST['to'] ?? date('Y-m-d', strtotime('+4 days')));
-$locVal = (int)($_POST['location_id'] ?? ($locations[0]['id'] ?? 1));
+$fromVal = (string)($_POST['from'] ?? $draft['from'] ?? date('Y-m-d', strtotime('+1 day')));
+$toVal = (string)($_POST['to'] ?? $draft['to'] ?? date('Y-m-d', strtotime('+4 days')));
+$locVal = (int)($_POST['location_id'] ?? $draft['location_id'] ?? ($locations[0]['id'] ?? 1));
 $bookError = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!$user) {
+        if (csrf_verify()) {
+            remember_booking((int)$id, $_POST);
+        }
+        header('Location: /login.php', true, 303);
+        exit;
+    }
     if (!csrf_verify()) {
         $bookError = 'Сессия формы устарела. Обновите страницу и повторите попытку.';
     } else {
-        $user = current_user();
         $result = create_booking(
             $pdo,
             (int)$car['id'],
             $locVal,
             $fromVal,
             $toVal,
-            $user ? (int)$user['id'] : null,
+            (int)$user['id'],
             session_owner_hash()
         );
         if ($result['ok']) {
@@ -120,7 +132,7 @@ require __DIR__ . '/../app/views/header.php';
             </div>
         </div>
 
-        <aside class="book-panel">
+        <aside class="book-panel" id="booking" style="scroll-margin-top:90px">
             <span class="badge badge-muted" style="margin-bottom:10px;"><?= e($car['category']) ?></span>
             <h1><?= e($car['name']) ?></h1>
             <div class="book-rate">
@@ -162,7 +174,7 @@ require __DIR__ . '/../app/views/header.php';
                     <strong class="tabular"><?= e(money_fmt((int)$car['rate'] * 3)) ?></strong>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block">Подтвердить бронь</button>
+                <button type="submit" class="btn btn-primary btn-block"><?= $user ? 'Подтвердить бронь' : 'Войти и продолжить' ?></button>
                 <p class="muted-note">Учебное бронирование без оплаты и реальной выдачи автомобиля. Интервалы считаются с 12:00 до 12:00 МСК.</p>
             </form>
         </aside>

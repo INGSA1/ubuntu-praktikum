@@ -357,10 +357,14 @@
     async function apiCall(action, payload = {}) {
         const res = await fetch('/api.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-Token': document.getElementById('city-app')?.dataset.csrf || '' },
             body: JSON.stringify({ action, ...payload })
         });
         const data = await res.json().catch(() => ({ error: 'Не удалось прочитать ответ сервера.' }));
+        if (res.status === 401 && action === 'book') {
+            window.location.assign('/login.php');
+            throw new Error('Переход ко входу…');
+        }
         if (!res.ok || data.error) {
             throw new Error(data.error || 'Ошибка сервера.');
         }
@@ -410,7 +414,7 @@
                     </div>
                     <div class="modal-summary" id="qbSummary"></div>
                     <div class="modal-actions">
-                        <button type="button" class="btn btn-primary btn-block" id="quickBookConfirm">Подтвердить демо-бронь</button>
+                        <button type="button" class="btn btn-primary btn-block" id="quickBookConfirm">${document.getElementById('city-app')?.dataset.account === '1' ? 'Подтвердить демо-бронь' : 'Войти и продолжить'}</button>
                         <a class="btn btn-outline btn-block" href="/car.php?id=${Number(car.id)}">Открыть карточку автомобиля</a>
                     </div>
                     <p class="muted-note" id="quickBookError" role="alert"></p>
@@ -551,5 +555,368 @@
         if (confirmOk) confirmOk.textContent = form.dataset.confirmOk || 'Подтвердить';
         if (!confirmModal.open) confirmModal.showModal();
         confirmCancel?.focus({ preventScroll: true });
+    });
+
+    // Hidden mini-game (zero visible UI & zero image requests until triggered)
+    let flappyCleanup = null;
+    const EGG_TAPS_KEY = 'cdtEggTaps';
+    const EGG_BEST_KEY = 'cdtFlappyBest';
+    const EGG_WORDS = ['flappy', 'самолет', 'самолёт', 'полет', 'полёт'];
+    let keyBuffer = '';
+
+    function readBest() {
+        try { return Math.max(0, parseInt(localStorage.getItem(EGG_BEST_KEY) || '0', 10) || 0); }
+        catch { return 0; }
+    }
+
+    function writeBest(score) {
+        try { localStorage.setItem(EGG_BEST_KEY, String(score)); } catch {}
+    }
+
+    function launchFlappy() {
+        if (!modal || !modalBody) return;
+        if (flappyCleanup) { flappyCleanup(); flappyCleanup = null; }
+
+        let best = readBest();
+        openModal(`
+            <div class="flappy-wrap">
+                <div class="flappy-head">
+                    <h3 class="flappy-title">SkyDrive</h3>
+                    <div class="flappy-stats">
+                        <span>Счёт: <strong id="flappyScore">0</strong></span>
+                        <span>Рекорд: <strong id="flappyBest">${best}</strong></span>
+                    </div>
+                </div>
+                <canvas id="flappyCanvas" class="flappy-canvas" width="440" height="540" aria-label="Мини-игра"></canvas>
+                <div class="flappy-foot">
+                    <span>Пробел / ↑ / клик — взлёт</span>
+                    <button type="button" class="btn btn-outline btn-sm" id="flappyRestart">Заново</button>
+                </div>
+            </div>
+        `);
+
+        const canvas = document.getElementById('flappyCanvas');
+        const scoreEl = document.getElementById('flappyScore');
+        const bestEl = document.getElementById('flappyBest');
+        const restartBtn = document.getElementById('flappyRestart');
+        if (!canvas) return;
+
+        const W = 440, H = 540, GROUND_H = 62;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        // Load sprite ONLY after secret trigger
+        const sprite = new Image();
+        let spriteReady = false;
+        sprite.onload = () => { spriteReady = true; };
+        sprite.src = '/assets/secret-plane.png';
+
+        const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+
+        let state = 'ready'; // ready | play | over
+        let score = 0;
+        let rafId = 0;
+        let lastTs = 0;
+        let groundScroll = 0;
+        let spawnTimer = 0;
+        let clouds = [
+            { x: 60, y: 80, r: 22 }, { x: 220, y: 125, r: 28 },
+            { x: 370, y: 70, r: 19 }, { x: 470, y: 155, r: 24 }
+        ];
+        const plane = { x: 112, y: 230, vy: 0, w: 68, h: 72 };
+        let pipes = [];
+        const GRAVITY = 1220;
+        const FLAP_V = -390;
+        const PIPE_W = 64;
+        const GAP_H = 166;
+        const SPEED = 175;
+
+        function resetGame() {
+            state = 'ready';
+            score = 0;
+            plane.y = 230;
+            plane.vy = 0;
+            pipes = [];
+            spawnTimer = 0.25;
+            if (scoreEl) scoreEl.textContent = '0';
+        }
+
+        function flap() {
+            if (state === 'ready') {
+                state = 'play';
+                plane.vy = FLAP_V;
+                spawnTimer = 0.9;
+            } else if (state === 'play') {
+                plane.vy = FLAP_V;
+            } else if (state === 'over') {
+                resetGame();
+                state = 'play';
+                plane.vy = FLAP_V;
+                spawnTimer = 0.9;
+            }
+        }
+
+        function spawnPipe() {
+            const minTop = 58;
+            const maxTop = H - GROUND_H - GAP_H - 58;
+            const topH = Math.round(minTop + Math.random() * (maxTop - minTop));
+            pipes.push({ x: W + 16, topH, passed: false });
+        }
+
+        function hitTest() {
+            // Forgiving inner hitbox so near-misses feel fair
+            const hbX = plane.x - 19;
+            const hbY = plane.y - 16;
+            const hbW = 42;
+            const hbH = 34;
+            if (hbY + hbH >= H - GROUND_H || hbY <= -6) return true;
+            for (const p of pipes) {
+                if (hbX + hbW > p.x + 2 && hbX < p.x + PIPE_W - 2) {
+                    if (hbY < p.topH || hbY + hbH > p.topH + GAP_H) return true;
+                }
+            }
+            return false;
+        }
+
+        function update(dt) {
+            const darkFactor = state === 'over' ? 0 : 1;
+            groundScroll = (groundScroll + SPEED * dt * darkFactor * (state === 'ready' ? 0.45 : 1)) % 36;
+            clouds.forEach(c => {
+                c.x -= (20 + c.r * 0.4) * dt * (state === 'over' ? 0.15 : 1);
+                if (c.x < -60) c.x = W + 60;
+            });
+
+            if (state === 'ready') {
+                plane.y = 225 + Math.sin(performance.now() / 260) * 10;
+                return;
+            }
+            if (state === 'over') return;
+
+            plane.vy = Math.min(plane.vy + GRAVITY * dt, 620);
+            plane.y += plane.vy * dt;
+
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+                spawnPipe();
+                spawnTimer = 1.65;
+            }
+
+            for (const p of pipes) {
+                p.x -= SPEED * dt;
+                if (!p.passed && p.x + PIPE_W < plane.x - 10) {
+                    p.passed = true;
+                    score++;
+                    if (scoreEl) scoreEl.textContent = String(score);
+                    if (score > best) {
+                        best = score;
+                        writeBest(best);
+                        if (bestEl) bestEl.textContent = String(best);
+                    }
+                }
+            }
+            pipes = pipes.filter(p => p.x + PIPE_W > -20);
+
+            if (hitTest()) {
+                state = 'over';
+            }
+        }
+
+        function drawSky(dark) {
+            const grad = ctx.createLinearGradient(0, 0, 0, H - GROUND_H);
+            if (dark) {
+                grad.addColorStop(0, '#0D131B');
+                grad.addColorStop(1, '#1D2838');
+            } else {
+                grad.addColorStop(0, '#88C8F2');
+                grad.addColorStop(1, '#DCEEFF');
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H - GROUND_H);
+
+            ctx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.85)';
+            for (const c of clouds) {
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                ctx.arc(c.x + c.r * 0.85, c.y + 4, c.r * 0.72, 0, Math.PI * 2);
+                ctx.arc(c.x - c.r * 0.8, c.y + 6, c.r * 0.65, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawPipes(dark) {
+            const body = dark ? '#1B222C' : '#11151B';
+            const edge = '#FA5A1F';
+            const capH = 18;
+            for (const p of pipes) {
+                // Top pipe
+                ctx.fillStyle = body;
+                ctx.fillRect(p.x + 4, 0, PIPE_W - 8, Math.max(0, p.topH - capH));
+                ctx.fillStyle = edge;
+                ctx.fillRect(p.x, p.topH - capH, PIPE_W, capH);
+                ctx.fillStyle = 'rgba(255,255,255,0.18)';
+                ctx.fillRect(p.x + 8, 0, 6, Math.max(0, p.topH - capH));
+                // Bottom pipe
+                const by = p.topH + GAP_H;
+                ctx.fillStyle = body;
+                ctx.fillRect(p.x + 4, by + capH, PIPE_W - 8, H - GROUND_H - by - capH);
+                ctx.fillStyle = edge;
+                ctx.fillRect(p.x, by, PIPE_W, capH);
+                ctx.fillStyle = 'rgba(255,255,255,0.18)';
+                ctx.fillRect(p.x + 8, by + capH, 6, H - GROUND_H - by - capH);
+            }
+        }
+
+        function drawGround(dark) {
+            const gy = H - GROUND_H;
+            ctx.fillStyle = '#FA5A1F';
+            ctx.fillRect(0, gy, W, 6);
+            ctx.fillStyle = dark ? '#0F1318' : '#1A2029';
+            ctx.fillRect(0, gy + 6, W, GROUND_H - 6);
+            ctx.fillStyle = dark ? '#242C38' : '#2C3442';
+            for (let x = -groundScroll; x < W + 36; x += 36) {
+                ctx.fillRect(x, gy + 16, 18, 8);
+            }
+        }
+
+        function drawPlane() {
+            const angle = state === 'ready'
+                ? Math.sin(performance.now() / 260) * 0.08
+                : Math.max(-0.42, Math.min(0.68, plane.vy / 650));
+            ctx.save();
+            ctx.translate(plane.x, plane.y);
+            ctx.rotate(angle);
+            if (spriteReady) {
+                ctx.drawImage(sprite, -plane.w / 2, -plane.h / 2 - 2, plane.w, plane.h);
+            } else {
+                ctx.fillStyle = '#FA5A1F';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 24, 14, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawOverlay(dark) {
+            ctx.textAlign = 'center';
+            if (state === 'play') {
+                ctx.font = '800 38px Manrope, sans-serif';
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+                ctx.strokeText(String(score), W / 2, 62);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText(String(score), W / 2, 62);
+                return;
+            }
+            const cardBg = dark ? 'rgba(9,11,14,0.82)' : 'rgba(255,255,255,0.9)';
+            const ink = dark ? '#F8FAFC' : '#11151B';
+            ctx.fillStyle = cardBg;
+            ctx.beginPath();
+            ctx.roundRect(52, state === 'ready' ? 318 : 178, W - 104, state === 'ready' ? 92 : 148, 16);
+            ctx.fill();
+            ctx.fillStyle = ink;
+            if (state === 'ready') {
+                ctx.font = '800 18px Manrope, sans-serif';
+                ctx.fillText('Нажми Пробел или кликни,', W / 2, 356);
+                ctx.font = '600 15px Manrope, sans-serif';
+                ctx.fillStyle = '#FA5A1F';
+                ctx.fillText('чтобы взлететь', W / 2, 384);
+            } else {
+                ctx.font = '800 26px Manrope, sans-serif';
+                ctx.fillText('Приземлились!', W / 2, 222);
+                ctx.font = '700 17px Manrope, sans-serif';
+                ctx.fillStyle = dark ? '#CBD5E1' : '#475569';
+                ctx.fillText(`Счёт: ${score}  ·  Рекорд: ${best}`, W / 2, 256);
+                ctx.font = '700 14px Manrope, sans-serif';
+                ctx.fillStyle = '#FA5A1F';
+                ctx.fillText('Клик / Пробел — лететь снова', W / 2, 294);
+            }
+        }
+
+        function loop(ts) {
+            if (!lastTs) lastTs = ts;
+            const dt = Math.min((ts - lastTs) / 1000, 0.05);
+            lastTs = ts;
+            const dark = isDark();
+            update(dt);
+            drawSky(dark);
+            drawPipes(dark);
+            drawGround(dark);
+            drawPlane();
+            drawOverlay(dark);
+            rafId = requestAnimationFrame(loop);
+        }
+
+        const onKeyDown = e => {
+            if (!modal.open) return;
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                e.preventDefault();
+                flap();
+            }
+        };
+        const onPointer = e => {
+            e.preventDefault();
+            flap();
+        };
+        const onRestart = () => { resetGame(); canvas.focus?.(); };
+        const onClose = () => {
+            if (flappyCleanup) { flappyCleanup(); flappyCleanup = null; }
+        };
+
+        document.addEventListener('keydown', onKeyDown);
+        canvas.addEventListener('pointerdown', onPointer);
+        restartBtn?.addEventListener('click', onRestart);
+        modal.addEventListener('close', onClose, { once: true });
+
+        flappyCleanup = () => {
+            cancelAnimationFrame(rafId);
+            document.removeEventListener('keydown', onKeyDown);
+            canvas.removeEventListener('pointerdown', onPointer);
+            restartBtn?.removeEventListener('click', onRestart);
+            modal.removeEventListener('close', onClose);
+        };
+
+        rafId = requestAnimationFrame(loop);
+    }
+
+    // Trigger 1: 5 quick clicks/taps on any .logo within 3 seconds
+    document.querySelectorAll('.logo').forEach(logo => {
+        logo.addEventListener('click', e => {
+            const now = Date.now();
+            let taps = 0;
+            let first = now;
+            try {
+                const raw = JSON.parse(sessionStorage.getItem(EGG_TAPS_KEY) || 'null');
+                if (raw && now - raw.ts < 3000) {
+                    taps = raw.count;
+                    first = raw.ts;
+                }
+            } catch {}
+            taps++;
+            try { sessionStorage.setItem(EGG_TAPS_KEY, JSON.stringify({ count: taps, ts: first })); } catch {}
+
+            const onHome = location.pathname === '/' || location.pathname === '/index.php';
+            if (onHome) e.preventDefault();
+            if (taps >= 5) {
+                e.preventDefault();
+                try { sessionStorage.removeItem(EGG_TAPS_KEY); } catch {}
+                launchFlappy();
+            }
+        });
+    });
+
+    // Trigger 2: type "flappy" / "самолет" / "самолёт" / "полет" outside form inputs
+    document.addEventListener('keydown', e => {
+        if (modal?.open || confirmModal?.open) return;
+        const tag = (e.target?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+        keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-12);
+        if (EGG_WORDS.some(w => keyBuffer.endsWith(w))) {
+            keyBuffer = '';
+            launchFlappy();
+        }
     });
 })();

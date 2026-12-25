@@ -31,6 +31,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['name'] = $user['name'];
             log_auth_event($email, 'login_ok');
             set_flash('success', 'Добро пожаловать, ' . $user['name'] . '!');
+            if ($saved = pending_booking()) {
+                header('Location: /car.php?id=' . (int)$saved['id'] . '&resume=1#booking', true, 303);
+                exit;
+            }
             header('Location: ' . ($user['role'] === 'admin' ? '/admin/index.php' : '/bookings.php'));
             exit;
         }
@@ -47,7 +51,7 @@ require __DIR__ . '/../app/views/header.php';
 <div class="container">
     <div class="form-card">
         <h1>Вход в аккаунт</h1>
-        <p class="lead">Войдите, чтобы управлять бронированиями или открыть панель администратора.</p>
+        <p class="lead"><?= pending_booking() ? 'Войдите или зарегистрируйтесь. Автомобиль, пункт выдачи и даты сохранены на 30 минут. После входа подтвердите бронь.' : 'Войдите, чтобы управлять своими бронированиями.' ?></p>
 
         <?php if ($error !== ''): ?>
             <div class="alert alert-error" role="alert"><?= e($error) ?></div>

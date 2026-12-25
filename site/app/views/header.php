@@ -38,9 +38,10 @@ $csrf = csrf_token();
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090B0E'/%3E%3Cg transform='skewX(-20) translate(8,10)'%3E%3Crect width='4' height='12' fill='%23FA5A1F'/%3E%3Crect x='7' width='5' height='12' fill='%23FA5A1F'/%3E%3Crect x='15' width='5' height='12' fill='%23FA5A1F'/%3E%3C/g%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/assets/style.css?v=5">
+    <link rel="stylesheet" href="/assets/style.css?v=7">
+    <?php if (!empty($extraHeadHtml)) echo $extraHeadHtml . "\n"; ?>
 </head>
-<body>
+<body<?= !empty($bodyClass) ? ' class="' . e((string)$bodyClass) . '"' : '' ?>>
 <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
     <symbol id="icon-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></symbol>

@@ -1,0 +1,123 @@
+@font-face{font-family:Track;src:url(/assets/track-bold.ttf) format("truetype");font-weight:700;font-style:italic;font-display:swap}
+.drive{--accent:#ff6025;--accent-hover:#ee5114;--gutter:6vw;--radius-lg:16px}
+.drive .wrap{width:min(calc(100% - var(--gutter)*2),1520px)}
+.drive .site-header{background:rgba(7,12,17,.95);border-color:#ffffff20}
+.drive section{scroll-margin-top:74px}
+.drive .site-nav a.is-current:after{display:none}
+.drive .site-nav a:hover{color:#ff7845}
+.drive .header-pill:not(.header-pill-ghost){background:#f8f9fa;color:#101419}
+.drive a:focus-visible,.drive button:focus-visible{outline:3px solid #ff864f;outline-offset:4px}
+.road{position:relative;isolation:isolate;overflow:hidden;background:#070e15;color:#fff}
+.road-in{min-height:clamp(620px,calc(100svh - 71px),66vw);display:grid;grid-template-rows:1fr auto;position:relative}
+.road-art,.road-art:after{position:absolute;inset:0;pointer-events:none}
+.road-art{z-index:-1}
+.road-art img{width:100%;height:100%;object-fit:cover;object-position:70% 50%}
+.road-art:after{content:'';background:linear-gradient(90deg,rgba(2,7,13,.83),rgba(4,9,15,.53) 24%,transparent 51%),linear-gradient(0deg,#060a0ff5,rgba(6,10,15,.55) 10%,transparent 31%)}
+.road-copy{align-self:center;justify-self:start;padding:5.5vh 0 2vh}
+.label,.aw-section-kicker{display:flex;align-items:center;gap:14px;font:600 11px/1.5 var(--font-mono);text-transform:uppercase;letter-spacing:.13em}
+.label:before,.aw-section-kicker:before{content:'';width:34px;height:2px;background:var(--accent);flex:none}
+.road h1{font:italic 700 clamp(80px,min(8.7vw,15vh),176px)/.91 Track,Impact,sans-serif;letter-spacing:-.025em;text-transform:uppercase;margin:3.2vh 0 3vh -.035em}
+.road h1 span{display:block}
+.road-price{font-size:clamp(21px,1.8vw,33px);font-weight:700;letter-spacing:-.04em}
+.road-price small{font-size:.62em;font-weight:500;letter-spacing:0;color:#d0d5da}
+.road-cta,.performance,.road-foot,.jump,.drive-btn,.road-more,.engine-controls{display:flex;align-items:center}
+.road-cta,.engine-controls{gap:28px;margin-top:3.5vh}
+.drive-btn,.road-more{gap:15px;font-size:15px;font-weight:800;justify-content:center;transition:.25s}
+.drive-btn{color:#111416;background:#ff692f;border-radius:100px;padding:0 26px;min-height:56px}
+.drive-btn:hover{background:#ff8959;transform:translateY(-2px)}
+.drive-btn svg,.road-more svg{transition:transform .28s}
+.drive-btn:hover svg{transform:translate(2px,-2px)}
+.road-more:hover svg{transform:translateX(5px)}
+.road-foot{border-top:1px solid #ffffff42;justify-content:space-between;padding:clamp(22px,3.8vh,44px) 0}
+.performance div{padding:0 3.2vw;border-left:1px solid #ffffff38;display:grid;gap:6px}
+.performance div:first-child{padding-left:0;border-left:none}
+.performance strong{font-size:clamp(22px,1.8vw,34px);line-height:1.13;letter-spacing:-.04em;font-weight:700}
+.performance i{font-style:normal;font-size:.74em}
+.performance span{font-size:13px;font-weight:500;color:#c5cbd1}
+.jump{gap:10px;font-size:15px;font-weight:700}
+.jump span{color:#ff7f49;font:500 12px var(--font-mono);align-self:flex-start;margin-top:10px}
+.jump b,.point-list b{display:grid;place-items:center;border:1px solid #ffffff66;border-radius:50%;width:48px;height:48px;font:400 23px Arial;margin-left:12px;transition:.25s}
+.jump:hover b,.point-list button:hover b{background:var(--accent);border-color:transparent;color:#111;transform:rotate(-15deg)}
+.drive main h2,.drive #fleet h2{font:800 clamp(40px,4.6vw,88px)/1.07 var(--font-sans);letter-spacing:-.065em;margin:19px 0 32px}
+.drive .dates,.drive .points,.drive .questions{padding-block:clamp(58px,7vw,122px)}
+.drive .booking-bar-shell{background:var(--line-strong);padding:1px;animation:none;border-radius:17px}
+.drive .booking-bar .btn-primary{background:var(--accent);color:#110f0d}
+.drive #fleet{padding-bottom:clamp(60px,8vw,145px)}
+.drive .section-head{align-items:center;margin-bottom:0}
+.drive .car-card{border-radius:16px}
+.drive .car-card .car-media img{transition:transform .7s ease}
+.drive .car-card:hover .car-media img{transform:scale(1.055)}
+.engineering{background:radial-gradient(ellipse at 74% 52%,#38434e 0%,#19212b 27%,#090e14 65%);color:white;overflow:hidden}
+.engine-in{display:grid;grid-template-columns:40% 60%;align-items:center;min-height:min(80vh,860px);padding-block:50px}
+.engine-text{z-index:1}
+.engine-text p{max-width:380px;color:#c8cfd5;line-height:1.65;min-height:5em}
+.engine-controls{gap:18px}
+#rotate{font:600 16px var(--font-mono);padding:10px}
+#wheel-art{aspect-ratio:1.18;min-width:0;position:relative}
+#wheel-art canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+#wheel-art canvas:active{cursor:grabbing}
+.points-in,.questions{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center}
+.sky{border-radius:16px;overflow:hidden;aspect-ratio:1.47}
+.sky img{width:100%;height:100%;object-fit:cover}
+.point-list button{display:grid;grid-template-columns:auto 1fr auto;gap:22px;text-align:left;width:100%;padding:28px 0;align-items:center;border-bottom:1px solid var(--line)}
+.point-list button:first-child{border-top:1px solid var(--line)}
+.point-list button>span:first-child{font:500 12px var(--font-mono);color:var(--accent)}
+.point-list strong{font-size:clamp(23px,2.1vw,38px);letter-spacing:-.05em}
+.point-list small{display:block;font-size:14px;color:var(--ink-muted);margin-top:7px;line-height:1.55}
+.point-list b{border-color:var(--line-strong)}
+.questions{align-items:start;border-top:1px solid var(--line-strong)}
+.more{display:inline-block;font-size:15px;font-weight:700;border-bottom:2px solid var(--accent);padding-bottom:5px}
+.drive .faq-list details p{line-height:1.7;color:var(--ink-muted);margin-top:10px}
+@media(min-aspect-ratio:23/10){.road-in{min-height:43vw}}
+@media(max-aspect-ratio:19/10) and (min-width:801px){
+.road-art img{height:51vw;position:absolute;top:48%;transform:translateY(-50%);object-position:65% center;mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent)}
+.road-art:after{background:linear-gradient(90deg,#050c15da,#050c1580 27%,transparent 50%),linear-gradient(0deg,#060b12b0,transparent 30%)}
+.road h1{font-size:8.1vw}
+}
+@media(max-width:1100px){.drive{--gutter:4vw}.road-cta{gap:18px}.road-more,.drive-btn{font-size:14px;gap:9px}.drive-btn{padding:0 19px;min-height:50px}.points-in{gap:3vw}.engine-in{min-height:500px}.performance div{padding:0 2.5vw}}
+@media(max-width:800px){
+.drive{--gutter:5vw}.road-in{min-height:0;display:flex;flex-direction:column;justify-content:space-between;height:clamp(680px,calc(100svh - 63px),970px)}
+.road-copy{align-self:stretch;padding:clamp(32px,5vh,68px) 0 0}
+.road h1{font-size:clamp(64px,min(14.8vw,10svh),96px);margin:18px 0 15px;line-height:.91}
+.road-art img{height:auto;max-width:none;width:min(166vw,116svh);position:absolute;left:50%;top:54%;transform:translate(-66%,-50%);mask-image:linear-gradient(transparent,#000 25%,#000 84%,transparent)}
+.road-art:after{background:linear-gradient(170deg,#070e1577,transparent 46%)}
+.road-cta{position:absolute;bottom:115px;left:0;right:0;justify-content:space-between;margin:0}
+.road-cta .drive-btn{min-width:54%}.road-price{font-size:22px}
+.road-foot{padding:22px 0 26px}.performance{justify-content:space-between;width:100%}.performance div{gap:5px;padding:0 4vw}.performance div:last-child{padding-right:0}
+.performance strong{font-size:clamp(18px,4.6vw,25px)}.performance span{font-size:11px}
+.jump{position:absolute;right:0;top:calc(54% + min(34vw,23svh));font-size:13px;gap:6px}
+.jump b{width:31px;height:31px;font-size:17px;margin:0}.jump span{display:none}
+.label,.aw-section-kicker{font-size:10px;letter-spacing:.08em;gap:11px}
+.points-in,.questions,.engine-in{grid-template-columns:1fr;gap:24px}
+.engine-in{padding-block:58px 25px}.engine-text p{min-height:0}.engine-text h2 br,.questions h2 br{display:none}.engine-text h2 br:after{content:' '}.engine-controls{margin-top:20px}.sky{order:-1}
+.point-list button{gap:10px;padding-block:20px}.point-list b{height:38px;width:38px}.point-list small{font-size:13px}
+.drive main h2,.drive #fleet h2{font-size:clamp(34px,8.5vw,56px);margin:15px 0 25px}
+}
+@media(max-width:800px) and (min-aspect-ratio: 3/5){.jump{display:none}.road-art img{top:50%;width:126vw;transform:translate(-61%,-50%)}.road-in{height:clamp(740px,125vw,940px)}.road-art:after{background:linear-gradient(160deg,#050c15bf,transparent 53%)}}
+@media(max-width:460px){.jump{display:none}.road-art img{top:55%;width:170vw}.road-price{font-size:20px}.road-more{font-size:13px}.road-copy{padding-top:32px}}
+@media(max-width:360px){.road h1{font-size:56px}.road-cta{gap:10px}.road-cta .drive-btn{padding:0 14px;font-size:13px}.performance div{padding:0 3vw}}
+@media(prefers-reduced-motion:reduce){.drive *, .drive *:before,.drive *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:800px){
+.road-copy{transform:none!important}
+.road h1{font-size:clamp(58px,min(16.8vw,10svh),96px)}
+.road-cta{bottom:111px}
+.road-art img{mask-image:linear-gradient(transparent,#000 29%,#000 85%,transparent)}
+.road-cta>a{white-space:nowrap}
+.jump{display:none}
+}
+@media(min-width:801px){
+.road-art img{height:min(100%,47.5vw);position:absolute;top:48%;object-position:68% 50%;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 10%,#000 85%,transparent)}
+.road h1{font-size:min(7.85vw,15vh)}
+}
+@media(min-width:801px) and (max-width:1099px){
+.road-cta{align-items:flex-start;flex-direction:column;gap:14px}
+.road-more{margin-left:7px}
+}
+@media(min-width:461px) and (max-width:800px) and (min-aspect-ratio:3/5){
+.road-art img{width:min(151vw,1060px);top:56%;transform:translate(-66%,-50%)}
+.road h1{font-size:74px}
+}
+@media(max-width:460px) and (max-height:748px){
+.road-art img{width:163vw;transform:translate(-66%,-50%)}
+.road h1{font-size:57px;margin:12px 0}
+}
